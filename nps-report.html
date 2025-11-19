@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Every NPS Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+            margin-bottom: 40px;
+        }
+
+        .score-card {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .nps-score {
+            font-size: 8em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .nps-label {
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .rating {
+            display: inline-block;
+            background: #4ade80;
+            color: white;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card.promoters .stat-number { color: #4ade80; }
+        .stat-card.passives .stat-number { color: #fbbf24; }
+        .stat-card.detractors .stat-number { color: #f87171; }
+
+        .stat-label {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .chart-container h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .benchmarks {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .benchmarks h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .benchmark-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .benchmark-label {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .benchmark-bar {
+            flex: 2;
+            height: 30px;
+            background: #e5e7eb;
+            border-radius: 15px;
+            position: relative;
+            margin: 0 20px;
+        }
+
+        .benchmark-fill {
+            height: 100%;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: bold;
+            transition: width 1s ease-out;
+        }
+
+        .benchmark-fill.excellent { background: linear-gradient(90deg, #4ade80, #22c55e); }
+        .benchmark-fill.good { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
+        .benchmark-fill.average { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+        .benchmark-fill.poor { background: linear-gradient(90deg, #f87171, #ef4444); }
+
+        .your-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            font-weight: bold;
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .nps-score {
+                font-size: 5em;
+            }
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Every NPS Report</h1>
+        <p class="subtitle">Net Promoter Score Analysis</p>
+
+        <div class="score-card">
+            <div class="nps-score">45.1</div>
+            <div class="nps-label">Net Promoter Score</div>
+            <div class="rating">Excellent</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card promoters">
+                <h3>Promoters</h3>
+                <div class="stat-number">54.9%</div>
+                <div class="stat-label">107 out of 195 responses</div>
+            </div>
+            <div class="stat-card passives">
+                <h3>Passives</h3>
+                <div class="stat-number">35.4%</div>
+                <div class="stat-label">69 out of 195 responses</div>
+            </div>
+            <div class="stat-card detractors">
+                <h3>Detractors</h3>
+                <div class="stat-number">9.7%</div>
+                <div class="stat-label">19 out of 195 responses</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Response Distribution</h2>
+            <canvas id="distributionChart"></canvas>
+        </div>
+
+        <div class="benchmarks">
+            <h2>Industry Benchmarks</h2>
+            <p style="color: #666; margin-bottom: 20px;">How Every compares to industry standards</p>
+
+            <div class="benchmark-item">
+                <div class="benchmark-label">Every's Score</div>
+                <div class="benchmark-bar">
+                    <div class="benchmark-fill your-score" style="width: 72.5%;">45.1</div>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-label">World-Class (70+)</div>
+                <div class="benchmark-bar">
+                    <div class="benchmark-fill excellent" style="width: 100%;">70+</div>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-label">Excellent (50-70)</div>
+                <div class="benchmark-bar">
+                    <div class="benchmark-fill excellent" style="width: 85%;">50-70</div>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-label">Good (30-50)</div>
+                <div class="benchmark-bar">
+                    <div class="benchmark-fill good" style="width: 65%;">30-50</div>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-label">Average (0-30)</div>
+                <div class="benchmark-bar">
+                    <div class="benchmark-fill average" style="width: 40%;">0-30</div>
+                </div>
+            </div>
+
+            <div class="benchmark-item">
+                <div class="benchmark-label">Poor (Below 0)</div>
+                <div class="benchmark-bar">
+                    <div class="benchmark-fill poor" style="width: 20%;">-100 to 0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="benchmarks" style="margin-top: 30px;">
+            <h2>Key Insights</h2>
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 10px; margin-top: 15px;">
+                <p style="margin-bottom: 15px; line-height: 1.6;">
+                    <strong>🎉 Excellent Performance:</strong> Every's NPS of 45.1 falls in the "Good" to "Excellent" range, indicating strong customer loyalty and satisfaction.
+                </p>
+                <p style="margin-bottom: 15px; line-height: 1.6;">
+                    <strong>📊 Strong Promoter Base:</strong> With 54.9% promoters, more than half of your audience is willing to recommend Every to others.
+                </p>
+                <p style="margin-bottom: 15px; line-height: 1.6;">
+                    <strong>✅ Low Detractor Rate:</strong> Only 9.7% detractors is exceptional and well below industry averages.
+                </p>
+                <p style="line-height: 1.6;">
+                    <strong>🎯 Growth Opportunity:</strong> Converting some of the 35.4% passive customers into promoters could push your NPS into the world-class range (70+).
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create distribution chart
+        const ctx = document.getElementById('distributionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Promoters (9-10)', 'Passives (7-8)', 'Detractors (0-6)'],
+                datasets: [{
+                    data: [107, 69, 19],
+                    backgroundColor: [
+                        'rgba(74, 222, 128, 0.8)',
+                        'rgba(251, 191, 36, 0.8)',
+                        'rgba(248, 113, 113, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(74, 222, 128, 1)',
+                        'rgba(251, 191, 36, 1)',
+                        'rgba(248, 113, 113, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return label + ': ' + value + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
